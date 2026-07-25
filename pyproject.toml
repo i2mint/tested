@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tested"
-version = "0.1.24"
+version = "0.1.25"
 description = "Python test utils"
 readme = "README.md"
 requires-python = ">=3.10"
