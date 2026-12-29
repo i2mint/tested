@@ -94,9 +94,11 @@ def _remove_empty_dirs(dirpath):
     dirpath = dirpath.rstrip(file_sep)
     os.rmdir(dirpath)
     while _is_in_temp_dir(dirpath := os.path.dirname(dirpath)):
+        if os.path.islink(dirpath):  # Windows would remove it
+            break
         try:
             os.rmdir(dirpath)
-        except OSError:  # not empty, or a link
+        except OSError:  # not empty
             break
 
 
