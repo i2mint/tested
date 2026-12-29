@@ -1,0 +1,15 @@
+tested.notebooks
+================
+
+.. automodule:: tested.notebooks
+
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      CellFuncs
+      InCellFilter
+      InOut
+      InOutCellFilter
+   

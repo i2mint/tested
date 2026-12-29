@@ -1,0 +1,15 @@
+tested.multiple
+===============
+
+.. automodule:: tested.multiple
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      ensure_path
+      multiple_pytests_command_str
+      multiple_pytests_commands
+      run_multiple_pytests
+   

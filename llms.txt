@@ -1,0 +1,24 @@
+# tested
+
+> Python test utils
+
+## Pages
+
+- [tested](index.html.md): General python testing utils
+- [API reference](api.html.md): | tested | General python testing utils |
+- [tested](_autosummary/tested.html.md): General python testing utils
+- [tested.codecs](_autosummary/tested.codecs.html.md): Tools to test codecs – i.e. serialization/deserialization pairs
+- [tested.local_files](_autosummary/tested.local_files.html.md): Utils for testing with local files.
+- [tested.ml](_autosummary/tested.ml.html.md): Testing utils for ML
+- [tested.multiple](_autosummary/tested.multiple.html.md): Utils to test multiple modules and dependencies
+- [tested.notebooks](_autosummary/tested.notebooks.html.md): Tools for testing with notebooks.
+- [tested.util](_autosummary/tested.util.html.md): Util functions
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-29 19:01 UTC from commit 51593de on branch master, for teste...
+
+## Optional
+
+- [tested.md](tested.md): Complete documentation in a single file.
+
+## Build
+
+- [build_info.json](build_info.json): build provenance (commit, version, tool versions, whether the docs match the package)

@@ -1,0 +1,16 @@
+tested.local\_files
+===================
+
+.. automodule:: tested.local_files
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      dir_is_empty
+      empty_dir
+      non_empty_tail
+      temp_dirpath
+      temp_filepath
+   

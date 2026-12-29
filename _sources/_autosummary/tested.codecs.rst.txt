@@ -1,0 +1,15 @@
+tested.codecs
+=============
+
+.. automodule:: tested.codecs
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      always_true
+      encode_and_decode
+      return_object_itself
+      validate_codec
+   

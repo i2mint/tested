@@ -1,0 +1,17 @@
+# tested
+
+> Python test utils
+
+## Pages in this subsection
+
+- [tested](tested.html.md): General python testing utils
+- [tested.codecs](tested.codecs.html.md): Tools to test codecs – i.e. serialization/deserialization pairs
+- [tested.local_files](tested.local_files.html.md): Utils for testing with local files.
+- [tested.ml](tested.ml.html.md): Testing utils for ML
+- [tested.multiple](tested.multiple.html.md): Utils to test multiple modules and dependencies
+- [tested.notebooks](tested.notebooks.html.md): Tools for testing with notebooks.
+- [tested.util](tested.util.html.md): Util functions
+
+## Optional
+
+- [Top-level llms.txt](../llms.txt): Complete documentation index.

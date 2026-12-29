@@ -1,0 +1,18 @@
+tested.ml
+=========
+
+.. automodule:: tested.ml
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      estimator_kind
+      get_learner
+      get_model_action_and_equivalence_scorer
+      get_xy_factory_for_estimator
+      keys_aligned_list
+      learner_equivalence
+      train_test_split_keys
+   

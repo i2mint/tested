@@ -1,0 +1,18 @@
+﻿tested
+======
+
+.. automodule:: tested
+
+   
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :recursive:
+
+   codecs
+   local_files
+   ml
+   multiple
+   notebooks
+   util
