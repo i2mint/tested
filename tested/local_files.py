@@ -91,7 +91,8 @@ def _check_in_temp_dir(path):
 
 def _remove_empty_dirs(dirpath):
     """Like ``os.removedirs``, but never goes up to the temporary directory itself."""
-    dirpath = dirpath.rstrip(file_sep)
+    if not os.path.basename(dirpath):  # it ends with a separator
+        dirpath = os.path.dirname(dirpath)
     os.rmdir(dirpath)
     while _is_in_temp_dir(dirpath := os.path.dirname(dirpath)):
         if os.path.islink(dirpath):  # Windows would remove it

@@ -173,3 +173,26 @@ def test_a_path_that_ends_in_dots_is_judged_by_where_it_leads(temp_and_outside):
             with pytest.raises(ValueError, match="temporary directory"):
                 temp_dirpath(subpath, **options)
     assert (temp_dir / "keep.txt").exists() and (temp_dir / "a").is_dir()
+
+
+@pytest.mark.parametrize("subpath", ["link", "link/", "link/."])
+@pytest.mark.parametrize("options", [{}, {"ensure_exists": False}], ids=str)
+def test_a_link_to_a_folder_outside_is_not_a_way_there(
+    temp_and_outside, subpath, options
+):
+    temp_dir, outside = temp_and_outside
+    _link(temp_dir / "link", outside)
+    with pytest.raises(ValueError, match="temporary directory"):
+        temp_dirpath(subpath, **options)
+    assert (outside / "keep.txt").exists()
+
+
+@pytest.mark.parametrize("subpath", ["a/b", "a/b/", "x/../a/b"])
+def test_the_empty_parents_go_and_the_temp_directory_stays(temp_and_outside, subpath):
+    temp_dir, _ = temp_and_outside
+    (temp_dir / "keep.txt").unlink()
+    (temp_dir / "a" / "b").mkdir(parents=True)
+    if subpath.startswith("x"):
+        (temp_dir / "x").mkdir()
+    temp_dirpath(subpath, ensure_exists=False)
+    assert temp_dir.is_dir() and not (temp_dir / "a").exists()
