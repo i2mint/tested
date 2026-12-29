@@ -27,7 +27,15 @@ def _link(link, target):
 
 
 @pytest.mark.parametrize(
-    "options", [{}, {"ensure_exists": None}, {"ensure_exists": False}]
+    "options",
+    [
+        {},
+        {"ensure_exists": None},
+        {"ensure_exists": False},
+        {"ensure_exists": False, "ensure_is_empty": None},
+        {"ensure_exists": False, "ensure_is_empty": False},
+    ],
+    ids=str,
 )
 def test_a_folder_outside_is_left_alone(temp_and_outside, options):
     temp_dir, outside = temp_and_outside
@@ -120,3 +128,48 @@ def test_a_link_to_a_file_outside_is_removed_and_the_file_stays(temp_and_outside
     temp_filepath("link.txt", subdir="", ensure_file_does_not_exist=True)
     assert not (temp_dir / "link.txt").is_symlink()
     assert (outside / "keep.txt").exists()
+
+
+def test_a_file_reached_through_a_link_is_judged_by_where_it_is(temp_and_outside):
+    temp_dir, outside = temp_and_outside
+    _link(temp_dir / "link", outside)
+    with pytest.raises(ValueError, match="temporary directory"):
+        temp_filepath("keep.txt", subdir="link", ensure_file_does_not_exist=True)
+    assert (outside / "keep.txt").exists()
+
+
+def test_a_refused_file_gets_no_folder(temp_and_outside):
+    _, outside = temp_and_outside
+    with pytest.raises(ValueError, match="temporary directory"):
+        temp_filepath(str(outside / "new" / "f"), ensure_file_does_not_exist=True)
+    assert not (outside / "new").exists()
+
+
+def test_removing_in_a_temp_directory_that_is_a_link(
+    temp_and_outside, tmp_path, monkeypatch
+):
+    temp_dir, _ = temp_and_outside
+    _link(tmp_path / "temp_link", temp_dir)
+    (temp_dir / "keep.txt").unlink()
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "temp_link"))
+    temp_dirpath(os.path.join("a", "b"))
+    temp_dirpath(os.path.join("a", "b"), ensure_exists=False)
+    assert temp_dir.is_dir() and list(temp_dir.iterdir()) == []
+
+
+def test_removing_stops_at_a_link(temp_and_outside):
+    temp_dir, _ = temp_and_outside
+    (temp_dir / "n" / "m" / "k").mkdir(parents=True)
+    _link(temp_dir / "link", temp_dir / "n")
+    temp_dirpath(os.path.join("link", "m", "k"), ensure_exists=False)
+    assert (temp_dir / "link").is_dir() and list((temp_dir / "n").iterdir()) == []
+
+
+def test_a_path_that_ends_in_dots_is_judged_by_where_it_leads(temp_and_outside):
+    temp_dir, _ = temp_and_outside
+    (temp_dir / "a").mkdir()
+    for subpath in ("a/..", "a/../", "a/../.", "./", "a/b/../.."):
+        for options in ({}, {"ensure_exists": False, "ensure_is_empty": False}):
+            with pytest.raises(ValueError, match="temporary directory"):
+                temp_dirpath(subpath, **options)
+    assert (temp_dir / "keep.txt").exists() and (temp_dir / "a").is_dir()

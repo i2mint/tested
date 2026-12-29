@@ -71,27 +71,32 @@ def dir_is_empty(dirpath):
     return not any(Path(dirpath).iterdir())
 
 
+def _is_in_temp_dir(path):
+    """Whether ``path``, itself not followed if it is a link, is below the temp directory."""
+    containing_dirpath, name = os.path.split(path)
+    if name in ("", os.curdir, os.pardir):  # no name of its own
+        real_path = Path(os.path.realpath(path))
+    else:
+        real_path = Path(os.path.realpath(containing_dirpath), name)
+    return Path(tempfile.gettempdir()).resolve() in real_path.parents
+
+
 def _check_in_temp_dir(path):
-    """Raise ``ValueError`` unless ``path`` (links resolved) is below the temp directory."""
-    temp_dir = Path(tempfile.gettempdir()).resolve()
-    if temp_dir not in Path(path).parents:
+    if not _is_in_temp_dir(path):
         raise ValueError(
-            f"Only what is inside the temporary directory ({temp_dir}) is emptied or "
-            f"removed, and this is not: {path}"
+            f"Only what is inside the temporary directory ({tempfile.gettempdir()}) is "
+            f"emptied or removed, and this is not: {path}"
         )
 
 
 def _remove_empty_dirs(dirpath):
     """Like ``os.removedirs``, but never goes up to the temporary directory itself."""
-    temp_dir = Path(tempfile.gettempdir()).resolve()
-    parents = Path(os.path.realpath(dirpath)).parents
+    dirpath = dirpath.rstrip(file_sep)
     os.rmdir(dirpath)
-    for parent in parents:
-        if temp_dir not in parent.parents:
-            break
+    while _is_in_temp_dir(dirpath := os.path.dirname(dirpath)):
         try:
-            parent.rmdir()
-        except OSError:  # not empty
+            os.rmdir(dirpath)
+        except OSError:  # not empty, or a link
             break
 
 
@@ -107,7 +112,7 @@ def temp_dirpath(
     :param ensure_is_empty:
     :return: A path (string) of a directory in a temporary
     :raises ValueError: if asked to empty or remove the temporary directory itself, or a
-        folder outside of it (say so with ``ensure_is_empty=False`` to only get the path)
+        folder outside of it (``ensure_is_empty=False`` empties nothing)
 
 
     >>> import os
@@ -179,6 +184,9 @@ def temp_filepath(
     """Make a temp filepath, ensuring (by default) that the containing directories exist,
     and (optionally) that the file doesn't exist either.
 
+    Raises ``ValueError`` if asked to remove (``ensure_file_does_not_exist``) a file that
+    is not inside the temporary directory.
+
     >>> filepath = temp_filepath()
     >>> containing_dirpath = os.path.dirname(filepath)
     >>> assert os.path.isdir(containing_dirpath)
@@ -203,11 +211,10 @@ def temp_filepath(
     """
     dirpath = temp_dirpath(subdir, ensure_exists=True, ensure_is_empty=False)
     filepath = os.path.join(dirpath, filename)
+    if ensure_file_does_not_exist:
+        _check_in_temp_dir(filepath)
     if ensure_containing_dirs_exist:
         os.makedirs(os.path.dirname(filepath), exist_ok=True)
     if ensure_file_does_not_exist and os.path.isfile(filepath):
-        containing_dirpath, name = os.path.split(filepath)
-        # a link is removed itself, so it is where the link is that counts
-        _check_in_temp_dir(os.path.join(os.path.realpath(containing_dirpath), name))
         os.remove(filepath)
     return filepath
